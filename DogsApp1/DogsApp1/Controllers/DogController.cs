@@ -1,56 +1,60 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using DogsApp1;
-using DogsApp1.Data;
 using DogsApp1.Models.Dogs;
 using DogsApp.Infrastructure.Data.Entities;
+using DogApp.Core.Services;
+using DogApp.Core.Contracts;
+
 namespace DogsApp1.Controllers
 {
     public class DogController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IDogService _dogService;
 
-        public DogController(ApplicationDbContext context)
+        public DogController(IDogService dogService)
         {
-            _context = context;
+            this._dogService = dogService;
         }
 
-
         // GET: DogController
-        public ActionResult Index(string searchStringBreed, string searchStringName)
+        public IActionResult Index(string searchStringBreed, string searchStringName)
         {
-            List<DogAllViewModel> dogs = _context.Dog
-            .Select(dogFromDb => new DogAllViewModel
+            var dogsFromDb = _dogService.GetDogs(searchStringBreed, searchStringName);
+
+            List<DogAllViewModel> dogs = dogsFromDb.Select(d => new DogAllViewModel
             {
-                Id = dogFromDb.Id,
-                Name = dogFromDb.Name,
-                Age = dogFromDb.Age,
-                Breed = dogFromDb.Breed,
-                Picture = dogFromDb.Picture,
+                Id = d.Id,
+                Name = d.Name,
+                Age = d.Age,
+                Breed = d.Breed,
+                Picture = d.Picture
             }).ToList();
 
-            if (!string.IsNullOrEmpty(searchStringBreed) && !string.IsNullOrEmpty(searchStringName))
-            {
-                    dogs = dogs.Where(d => d.Breed.Contains(searchStringBreed) && d.Name.Contains(searchStringName)).ToList();
-            }
-            else if (!string.IsNullOrEmpty(searchStringBreed))
-            {
-                    dogs = dogs.Where(d => d.Breed.Contains(searchStringBreed)).ToList();
-            }
-            else if (!string.IsNullOrEmpty(searchStringName))
-            {
-                    dogs = dogs.Where(d => d.Name.Contains(searchStringName)).ToList();
-            }
             return View(dogs);
         }
 
         // GET: DogController/Details/5
-        public ActionResult Details(int id)
+        public IActionResult Details(int id)
         {
-            return View();
+            var item = _dogService.GetDogById(id);
+            if (item == null)
+            {
+                return NotFound();
+            }
+
+            var dog = new DogCreateViewModel
+            {
+                Id = item.Id,
+                Name = item.Name,
+                Age = item.Age,
+                Breed = item.Breed,
+                Picture = item.Picture
+            };
+
+            return View(dog);
         }
 
         // GET: DogController/Create
-        public ActionResult Create()
+        public IActionResult Create()
         {
             return View();
         }
@@ -58,89 +62,80 @@ namespace DogsApp1.Controllers
         // POST: DogController/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(DogCreateViewModel bindingModel)
+        public IActionResult Create(DogCreateViewModel bindingModel)
         {
-            if (ModelState.IsValid)        
+            if (ModelState.IsValid)
             {
-                Dogo dogFromDb = new Dogo()
-                {
-                    Name = bindingModel.Name,
-                    Age = bindingModel.Age,
-                    Breed = bindingModel.Breed,
-                    Picture = bindingModel.Picture,
-                };
-                _context.Dog.Add(dogFromDb); 
-                _context.SaveChanges();
+                var created = _dogService.Create(bindingModel.Name, bindingModel.Age, bindingModel.Breed, bindingModel.Picture);
 
-                return this.RedirectToAction("Success");
+                if (created)
+                {
+                    return RedirectToAction("Success");
+                }
             }
-            return this.View();
+
+            return View(bindingModel);
         }
 
         public IActionResult Success()
         {
-            return this.View();
+            return View();
         }
-       
 
         // GET: DogController/Edit/5
-        public ActionResult Edit(int? id)
+        public IActionResult Edit(int id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-            Dogo? item = _context.Dog.Find(id);
+            var item = _dogService.GetDogById(id);
             if (item == null)
             {
                 return NotFound();
             }
-            DogCreateViewModel dog = new DogCreateViewModel()
+
+            var dog = new DogCreateViewModel
             {
                 Id = item.Id,
                 Name = item.Name,
                 Age = item.Age,
                 Breed = item.Breed,
-                Picture = item.Picture,
+                Picture = item.Picture
             };
+
             return View(dog);
         }
 
         // POST: DogController/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(int? id, DogCreateViewModel bindingModel)
+        public IActionResult Edit(int id, DogCreateViewModel bindingModel)
         {
-            if(ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                Dogo dog= new Dogo()
+                var updated = _dogService.Update(
+                    id,
+                    bindingModel.Name,
+                    bindingModel.Age,
+                    bindingModel.Breed,
+                    bindingModel.Picture);
+
+                if (updated)
                 {
-                    Id = bindingModel.Id,
-                    Name = bindingModel.Name,
-                    Age = bindingModel.Age,
-                    Breed = bindingModel.Breed,
-                    Picture = bindingModel.Picture,
-                };
-                _context.Dog.Update(dog);
-                _context.SaveChanges();
-                return this.RedirectToAction(nameof(Index));
+                    return RedirectToAction("Index");
+                }
             }
-            return this.View(bindingModel);
+
+            return View(bindingModel);
         }
-        //GET: DogController/Details/5
-        public ActionResult Details(int? id)
+
+        // GET: DogController/Delete/5
+        public IActionResult Delete(int id)
         {
-            if(id == null)
+            var item = _dogService.GetDogById(id);
+            if (item == null)
             {
                 return NotFound();
             }
 
-            Dogo? item = _context.Dog.Find(id);
-            if(item == null)
-            {
-                return NotFound();
-            }
-            DogCreateViewModel dog = new DogCreateViewModel()
+           DogCreateViewModel dog = new DogCreateViewModel
             {
                 Id = item.Id,
                 Name = item.Name,
@@ -148,46 +143,26 @@ namespace DogsApp1.Controllers
                 Breed = item.Breed,
                 Picture = item.Picture
             };
+
             return View(dog);
-        }
-        // GET: DogController/Delete/5
-        public ActionResult Delete(int? id)
-        {
-            if(id == null)
-            {
-                return NotFound();
-            }
-            Dogo? item = _context.Dog.Find(id);
-            if(item == null)
-            {
-                return NotFound();
-            }
-            DogCreateViewModel dog = new DogCreateViewModel()
-            {
-                Id = item.Id,
-                Name = item.Name,
-                Age = item.Age,
-                Breed = item.Breed,
-                Picture = item.Picture
-            };
-            return View();
         }
 
         // POST: DogController/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
+        public IActionResult Delete(int id, IFormCollection collection)
         {
-            Dogo? item = _context.Dog.Find(id);
+            var deleted = _dogService.RemoveById(id);
 
-            if(item == null)
+            if (deleted)
             {
-                return NotFound();
+                return RedirectToAction("Index", "Dog");
             }
-
-            _context.Dog.Remove(item);
-            _context.SaveChanges();
-            return this.RedirectToAction("Index", "Dog");
+            else
+            {
+                return View();
+            }
+                
         }
     }
 }

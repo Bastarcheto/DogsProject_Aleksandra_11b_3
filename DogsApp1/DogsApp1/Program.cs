@@ -1,3 +1,5 @@
+using DogApp.Core.Contracts;
+using DogApp.Core.Services;
 using DogsApp1.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -28,7 +30,7 @@ namespace DogsApp1
             })
                 .AddEntityFrameworkStores<ApplicationDbContext>();
             builder.Services.AddControllersWithViews();
-
+            builder.Services.AddTransient<IDogService, DogService>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
