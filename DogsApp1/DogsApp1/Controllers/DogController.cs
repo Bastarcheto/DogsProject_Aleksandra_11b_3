@@ -16,7 +16,7 @@ namespace DogsApp1.Controllers
 
 
         // GET: DogController
-        public ActionResult Index()
+        public ActionResult Index(string searchStringBreed, string searchStringName)
         {
             List<DogAllViewModel> dogs = _context.Dog
             .Select(dogFromDb => new DogAllViewModel
@@ -27,6 +27,19 @@ namespace DogsApp1.Controllers
                 Breed = dogFromDb.Breed,
                 Picture = dogFromDb.Picture,
             }).ToList();
+
+            if (!string.IsNullOrEmpty(searchStringBreed) && !string.IsNullOrEmpty(searchStringName))
+            {
+                    dogs = dogs.Where(d => d.Breed.Contains(searchStringBreed) && d.Name.Contains(searchStringName)).ToList();
+            }
+            else if (!string.IsNullOrEmpty(searchStringBreed))
+            {
+                    dogs = dogs.Where(d => d.Breed.Contains(searchStringBreed)).ToList();
+            }
+            else if (!string.IsNullOrEmpty(searchStringName))
+            {
+                    dogs = dogs.Where(d => d.Name.Contains(searchStringName)).ToList();
+            }
             return View(dogs);
         }
 
@@ -71,29 +84,92 @@ namespace DogsApp1.Controllers
        
 
         // GET: DogController/Edit/5
-        public ActionResult Edit(int id)
+        public ActionResult Edit(int? id)
         {
-            return View();
+            if (id == null)
+            {
+                return NotFound();
+            }
+            Dogo? item = _context.Dog.Find(id);
+            if (item == null)
+            {
+                return NotFound();
+            }
+            DogCreateViewModel dog = new DogCreateViewModel()
+            {
+                Id = item.Id,
+                Name = item.Name,
+                Age = item.Age,
+                Breed = item.Breed,
+                Picture = item.Picture,
+            };
+            return View(dog);
         }
 
         // POST: DogController/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
+        public ActionResult Edit(int? id, DogCreateViewModel bindingModel)
         {
-            try
+            if(ModelState.IsValid)
             {
-                return RedirectToAction(nameof(Index));
+                Dogo dog= new Dogo()
+                {
+                    Id = bindingModel.Id,
+                    Name = bindingModel.Name,
+                    Age = bindingModel.Age,
+                    Breed = bindingModel.Breed,
+                    Picture = bindingModel.Picture,
+                };
+                _context.Dog.Update(dog);
+                _context.SaveChanges();
+                return this.RedirectToAction(nameof(Index));
             }
-            catch
-            {
-                return View();
-            }
+            return this.View(bindingModel);
         }
-
-        // GET: DogController/Delete/5
-        public ActionResult Delete(int id)
+        //GET: DogController/Details/5
+        public ActionResult Details(int? id)
         {
+            if(id == null)
+            {
+                return NotFound();
+            }
+
+            Dogo? item = _context.Dog.Find(id);
+            if(item == null)
+            {
+                return NotFound();
+            }
+            DogCreateViewModel dog = new DogCreateViewModel()
+            {
+                Id = item.Id,
+                Name = item.Name,
+                Age = item.Age,
+                Breed = item.Breed,
+                Picture = item.Picture
+            };
+            return View(dog);
+        }
+        // GET: DogController/Delete/5
+        public ActionResult Delete(int? id)
+        {
+            if(id == null)
+            {
+                return NotFound();
+            }
+            Dogo? item = _context.Dog.Find(id);
+            if(item == null)
+            {
+                return NotFound();
+            }
+            DogCreateViewModel dog = new DogCreateViewModel()
+            {
+                Id = item.Id,
+                Name = item.Name,
+                Age = item.Age,
+                Breed = item.Breed,
+                Picture = item.Picture
+            };
             return View();
         }
 
@@ -102,14 +178,16 @@ namespace DogsApp1.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Delete(int id, IFormCollection collection)
         {
-            try
+            Dogo? item = _context.Dog.Find(id);
+
+            if(item == null)
             {
-                return RedirectToAction(nameof(Index));
+                return NotFound();
             }
-            catch
-            {
-                return View();
-            }
+
+            _context.Dog.Remove(item);
+            _context.SaveChanges();
+            return this.RedirectToAction("Index", "Dog");
         }
     }
 }

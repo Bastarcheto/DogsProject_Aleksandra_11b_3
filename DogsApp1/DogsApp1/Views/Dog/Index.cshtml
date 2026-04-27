@@ -47,9 +47,16 @@
                 <td>
                     <a asp-action="Edit" asp-controller="Dog" asp-route-id="@item.Id">Edit</a>
                     <a asp-action="Details" asp-route-id="@item.Id">Details</a>
-                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>   
                 </td>
             </tr>
         }
+        <form asp-controller="Dog" asp-action="Index" method="get">
+            <p>
+                Breed: <input type="text" name="SearchStringBreed" />
+                Name: <input type="text" name="SearchStringName" />
+                <input type="submit" value="Filter" />
+            </p>
+        </form>
     </tbody>
 </table>
