@@ -1,5 +1,6 @@
 using DogApp.Core.Contracts;
 using DogApp.Core.Services;
+using DogsApp.Infrastructure.Data.Entities;
 using DogsApp.Infrastructure.Data.Infrastructure;
 using DogsApp1.Data;
 using Microsoft.AspNetCore.Identity;
@@ -21,7 +22,7 @@ namespace DogsApp1
                 .UseSqlServer(connectionString));
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-            builder.Services.AddDefaultIdentity<IdentityUser>(options =>
+            builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
             {
                 options.SignIn.RequireConfirmedAccount = false;
                 options.Password.RequireDigit = false;
