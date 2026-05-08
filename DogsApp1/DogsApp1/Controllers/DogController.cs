@@ -3,31 +3,33 @@ using DogsApp1.Models.Dogs;
 using DogsApp.Infrastructure.Data.Entities;
 using DogApp.Core.Services;
 using DogApp.Core.Contracts;
+using DogsApp1.Models.Breed;
 
 namespace DogsApp1.Controllers
 {
     public class DogController : Controller
     {
         private readonly IDogService _dogService;
+        private readonly IBreedService _breedService;
 
-        public DogController(IDogService dogService)
+        public DogController(IDogService dogService, IBreedService breedService)
         {
             this._dogService = dogService;
+            this._breedService = breedService;
         }
 
         // GET: DogController
         public IActionResult Index(string searchStringBreed, string searchStringName)
         {
-            var dogsFromDb = _dogService.GetDogs(searchStringBreed, searchStringName);
-
-            List<DogAllViewModel> dogs = dogsFromDb.Select(d => new DogAllViewModel
-            {
-                Id = d.Id,
-                Name = d.Name,
-                Age = d.Age,
-                Breed = d.Breed,
-                Picture = d.Picture
-            }).ToList();
+           List<DogAllViewModel> dogs = _dogService.GetDogs(searchStringBreed, searchStringName)
+                .Select(item => new DogAllViewModel
+                {
+                    Id = item.Id,
+                    Name = item.Name,
+                    Age = item.Age,
+                    BreedName = item.Breed.Name,
+                    Picture = item.Picture
+                }).ToList();
 
             return View(dogs);
         }
@@ -35,18 +37,17 @@ namespace DogsApp1.Controllers
         // GET: DogController/Details/5
         public IActionResult Details(int id)
         {
-            var item = _dogService.GetDogById(id);
+            Dogo item = _dogService.GetDogById(id);
             if (item == null)
             {
                 return NotFound();
             }
-
-            var dog = new DogCreateViewModel
+            DogAllViewModel dog = new DogAllViewModel
             {
                 Id = item.Id,
                 Name = item.Name,
                 Age = item.Age,
-                Breed = item.Breed,
+                BreedName = item.Breed.Name,
                 Picture = item.Picture
             };
 
@@ -56,25 +57,32 @@ namespace DogsApp1.Controllers
         // GET: DogController/Create
         public IActionResult Create()
         {
-            return View();
+            var dog = new DogCreateViewModel();
+            dog.Breeds = _breedService.GetBreeds()
+                .Select(c => new BreedPairViewModel
+                {
+                    Id = c.Id,
+                    Name = c.Name
+                }).ToList();
+            return View(dog);
         }
 
         // POST: DogController/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(DogCreateViewModel bindingModel)
+        public IActionResult Create([FromForm] DogCreateViewModel dog)
         {
             if (ModelState.IsValid)
             {
-                var created = _dogService.Create(bindingModel.Name, bindingModel.Age, bindingModel.Breed, bindingModel.Picture);
+                var createdId = _dogService.Create(dog.Name, dog.Age, dog.BreedId, dog.Picture);
 
-                if (created)
+                if (createdId)
                 {
-                    return RedirectToAction("Success");
+                    return RedirectToAction(nameof(Index));
                 }
             }
 
-            return View(bindingModel);
+            return View();
         }
 
         public IActionResult Success()
@@ -85,21 +93,25 @@ namespace DogsApp1.Controllers
         // GET: DogController/Edit/5
         public IActionResult Edit(int id)
         {
-            var item = _dogService.GetDogById(id);
+            Dogo item = _dogService.GetDogById(id);
             if (item == null)
             {
                 return NotFound();
             }
-
-            var dog = new DogCreateViewModel
+            DogCreateViewModel dog = new DogCreateViewModel
             {
                 Id = item.Id,
                 Name = item.Name,
                 Age = item.Age,
-                Breed = item.Breed,
+                BreedId = item.BreedId,
                 Picture = item.Picture
             };
-
+            dog.Breeds = _breedService.GetBreeds()
+                .Select(c => new BreedPairViewModel
+                {
+                    Id = c.Id,
+                    Name = c.Name
+                }).ToList();
             return View(dog);
         }
 
@@ -114,9 +126,9 @@ namespace DogsApp1.Controllers
                     id,
                     bindingModel.Name,
                     bindingModel.Age,
-                    bindingModel.Breed,
+                    bindingModel.BreedId,
                     bindingModel.Picture);
-
+                    
                 if (updated)
                 {
                     return RedirectToAction("Index");
@@ -129,18 +141,18 @@ namespace DogsApp1.Controllers
         // GET: DogController/Delete/5
         public IActionResult Delete(int id)
         {
-            var item = _dogService.GetDogById(id);
+            Dogo item = _dogService.GetDogById(id);
             if (item == null)
             {
                 return NotFound();
             }
 
-           DogCreateViewModel dog = new DogCreateViewModel
+           DogAllViewModel dog = new DogAllViewModel
             {
                 Id = item.Id,
                 Name = item.Name,
                 Age = item.Age,
-                Breed = item.Breed,
+                BreedName = item.Breed.Name,
                 Picture = item.Picture
             };
 

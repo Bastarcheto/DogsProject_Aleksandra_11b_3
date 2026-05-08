@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using DogsApp1.Models.Breed;
+using System.ComponentModel.DataAnnotations;
 
 namespace DogsApp1.Models.Dogs
 {
@@ -16,11 +17,14 @@ namespace DogsApp1.Models.Dogs
         public int Age { get; set; }
 
         [Required]
-        [MaxLength(50)]
         [Display(Name = "Breed")]
-        public string Breed { get; set; } = null!;
+       
+        public int BreedId { get; set; }
 
         [Display(Name = "Doge Picture")]
         public string? Picture { get; set; }
+
+        public virtual List<BreedPairViewModel> Breeds { get; set; } = new List<BreedPairViewModel>();
+
     }
 }

@@ -19,9 +19,9 @@
             <th>
                 @Html.DisplayNameFor(model => model.Age)
             </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Breed)
-            </th>
+            @* <th>
+                @Html.DisplayNameFor(model => model.BreedName)
+            </th> *@
             <th>
                 @Html.DisplayNameFor(model => model.Picture)
             </th>
@@ -39,7 +39,7 @@
                     @Html.DisplayFor(modelItem => item.Age)
                 </td>
                 <td>
-                    @Html.DisplayFor(modelItem => item.Breed)
+                    @Html.DisplayFor(modelItem => item.BreedName)
                 </td>
                 <td>
                     <img src="@item.Picture" alt="Image" width="100" />

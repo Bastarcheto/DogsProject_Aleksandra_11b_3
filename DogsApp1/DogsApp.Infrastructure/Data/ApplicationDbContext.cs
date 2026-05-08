@@ -9,7 +9,9 @@ namespace DogsApp1.Data
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
+            Database.EnsureCreated();
         }
         public DbSet<Dogo> Dog { get; set; }
+        public DbSet<Breed> Breeds { get; set; }
     }
 }

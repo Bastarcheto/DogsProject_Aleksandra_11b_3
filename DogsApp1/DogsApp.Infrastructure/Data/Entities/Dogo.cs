@@ -9,7 +9,7 @@ namespace DogsApp.Infrastructure.Data.Entities
 {
     public class Dogo
     {
-       
+        [Key]
         public int Id { get; set; }
         [Required]
         [MaxLength(30)]
@@ -20,7 +20,8 @@ namespace DogsApp.Infrastructure.Data.Entities
 
         [Required]
         [MaxLength(50)]
-        public string Breed { get; set; } = null!;
+        public int BreedId { get; set; }
+        public virtual Breed Breed { get; set; } = null!;
 
         public string? Picture { get; set; }
     }
