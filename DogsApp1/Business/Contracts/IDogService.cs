@@ -11,7 +11,7 @@ namespace DogApp.Core.Contracts
 {
     public interface IDogService
     {
-        bool Create(string name, int age, int breedId, string picture);
+        bool Create(string name, int age, int breedId, string picture, string userId);
         bool Update(int dogId, string name, int age, int breedId, string picture);
         List<Dogo> GetDogs();
         Dogo GetDogById(int dogId);

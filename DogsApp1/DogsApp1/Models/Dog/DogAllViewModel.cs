@@ -20,6 +20,7 @@ namespace DogsApp1.Models.Dogs
         [Display(Name = "Dog Picture")]
         public string? Picture { get; set; }
 
-        
+        [Display(Name = "Full Name")]
+        public string FullName { get; set; } = null!;
     }
 }

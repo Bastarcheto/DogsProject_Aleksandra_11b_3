@@ -4,9 +4,12 @@ using DogsApp.Infrastructure.Data.Entities;
 using DogApp.Core.Services;
 using DogApp.Core.Contracts;
 using DogsApp1.Models.Breed;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 namespace DogsApp1.Controllers
 {
+    [Authorize]
     public class DogController : Controller
     {
         private readonly IDogService _dogService;
@@ -19,6 +22,7 @@ namespace DogsApp1.Controllers
         }
 
         // GET: DogController
+        [AllowAnonymous]
         public IActionResult Index(string searchStringBreed, string searchStringName)
         {
            List<DogAllViewModel> dogs = _dogService.GetDogs(searchStringBreed, searchStringName)
@@ -28,7 +32,8 @@ namespace DogsApp1.Controllers
                     Name = item.Name,
                     Age = item.Age,
                     BreedName = item.Breed.Name,
-                    Picture = item.Picture
+                    Picture = item.Picture,
+                    FullName = item.Owner.FirstName + " " + item.Owner.LastName
                 }).ToList();
 
             return View(dogs);
@@ -48,7 +53,8 @@ namespace DogsApp1.Controllers
                 Name = item.Name,
                 Age = item.Age,
                 BreedName = item.Breed.Name,
-                Picture = item.Picture
+                Picture = item.Picture,
+                FullName = item.Owner.FirstName + " " + item.Owner.LastName
             };
 
             return View(dog);
@@ -74,7 +80,8 @@ namespace DogsApp1.Controllers
         {
             if (ModelState.IsValid)
             {
-                var createdId = _dogService.Create(dog.Name, dog.Age, dog.BreedId, dog.Picture);
+                string currentUserId = this.User.FindFirstValue(ClaimTypes.NameIdentifier);
+                var createdId = _dogService.Create(dog.Name, dog.Age, dog.BreedId, dog.Picture, currentUserId);
 
                 if (createdId)
                 {

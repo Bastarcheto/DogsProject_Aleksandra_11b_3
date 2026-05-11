@@ -26,5 +26,7 @@ namespace DogsApp1.Models.Dogs
 
         public virtual List<BreedPairViewModel> Breeds { get; set; } = new List<BreedPairViewModel>();
 
+        public int OwnerId { get; set; }
+
     }
 }

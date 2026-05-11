@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace DogsApp.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class Chast6 : Migration
+    public partial class chast7 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -180,11 +180,18 @@ namespace DogsApp.Infrastructure.Migrations
                     Name = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
                     Age = table.Column<int>(type: "int", nullable: false),
                     BreedId = table.Column<int>(type: "int", maxLength: 50, nullable: false),
-                    Picture = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    Picture = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    OwnerId = table.Column<string>(type: "nvarchar(450)", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Dog", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Dog_AspNetUsers_OwnerId",
+                        column: x => x.OwnerId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Dog_Breeds_BreedId",
                         column: x => x.BreedId,
@@ -236,6 +243,11 @@ namespace DogsApp.Infrastructure.Migrations
                 name: "IX_Dog_BreedId",
                 table: "Dog",
                 column: "BreedId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Dog_OwnerId",
+                table: "Dog",
+                column: "OwnerId");
         }
 
         /// <inheritdoc />
