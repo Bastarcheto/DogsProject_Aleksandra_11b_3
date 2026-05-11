@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace DogsApp.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class FivePart2 : Migration
+    public partial class Chast6 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
